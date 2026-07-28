@@ -3,42 +3,218 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Test N8N</title>
+  <title>Inicio Restaurante</title>
   <style>
-    body { font-family: sans-serif; max-width: 400px; margin: 40px auto; padding: 16px; }
-    input { display: block; width: 100%; padding: 10px; margin-bottom: 12px; font-size: 16px; }
-    button { width: 100%; padding: 12px; background: #E05B5B; color: white; border: none; font-size: 16px; cursor: pointer; }
-    #status { margin-top: 16px; padding: 12px; border-radius: 6px; display: none; }
+    :root {
+      --rojo: #E05B5B;
+      --rojo-oscuro: #c44a4a;
+      --texto: #2b2b2b;
+      --suave: #6b6b6b;
+      --borde: #e0ddd8;
+      --fondo: #faf7f2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--fondo);
+      color: var(--texto);
+      margin: 0;
+      padding: 0 16px 48px;
+      line-height: 1.5;
+    }
+
+    header {
+      text-align: center;
+      padding: 40px 0 24px;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 30px;
+      letter-spacing: 0.5px;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--suave);
+      font-size: 15px;
+    }
+
+    main {
+      max-width: 460px;
+      margin: 0 auto;
+      background: #fff;
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    h2 {
+      margin: 0 0 4px;
+      font-size: 20px;
+    }
+
+    .subtitulo {
+      margin: 0 0 20px;
+      color: var(--suave);
+      font-size: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .campo { margin-bottom: 16px; }
+
+    input, textarea, select {
+      display: block;
+      width: 100%;
+      padding: 11px 12px;
+      font-size: 16px;
+      font-family: inherit;
+      color: var(--texto);
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--rojo);
+    }
+
+    textarea { min-height: 96px; resize: vertical; }
+
+    button {
+      width: 100%;
+      padding: 13px;
+      background: var(--rojo);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    button:hover { background: var(--rojo-oscuro); }
+    button:disabled { opacity: 0.6; cursor: default; }
+
+    .nota {
+      margin: 14px 0 0;
+      font-size: 12px;
+      color: var(--suave);
+      text-align: center;
+    }
+
+    #status {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 15px;
+      display: none;
+    }
+
     .ok  { background: #d4edda; color: #155724; }
     .err { background: #f8d7da; color: #721c24; }
   </style>
 </head>
 <body>
 
-  <h2>Test Webhook N8N</h2>
+  <header>
+    <h1>Inicio Restaurante</h1>
+    <p>Gracias por acompañarnos hoy</p>
+  </header>
 
-  <input type="text"  id="nombre"   placeholder="Nombre" />
-  <input type="email" id="correo"   placeholder="Correo" />
-  <input type="tel"   id="telefono" placeholder="Teléfono" />
+  <main>
+    <h2>¿Cómo estuvo tu experiencia?</h2>
+    <p class="subtitulo">Déjanos tus datos y tus sugerencias. Nos toma menos de un minuto.</p>
 
-  <button onclick="enviar()">Enviar prueba</button>
+    <form id="formulario" novalidate>
+      <div class="campo">
+        <label for="nombre">Nombre</label>
+        <input type="text" id="nombre" name="nombre" placeholder="Tu nombre completo" autocomplete="name" required />
+      </div>
 
-  <div id="status"></div>
+      <div class="campo">
+        <label for="telefono">Teléfono</label>
+        <input type="tel" id="telefono" name="telefono" placeholder="10 dígitos" autocomplete="tel" required />
+      </div>
+
+      <div class="campo">
+        <label for="correo">Correo electrónico</label>
+        <input type="email" id="correo" name="correo" placeholder="tucorreo@ejemplo.com" autocomplete="email" required />
+      </div>
+
+      <div class="campo">
+        <label for="calificacion">Calificación</label>
+        <select id="calificacion" name="calificacion">
+          <option value="">Selecciona una opción</option>
+          <option value="5">Excelente</option>
+          <option value="4">Muy buena</option>
+          <option value="3">Buena</option>
+          <option value="2">Regular</option>
+          <option value="1">Mala</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="sugerencias">Sugerencias o comentarios</label>
+        <textarea id="sugerencias" name="sugerencias" placeholder="¿Qué te gustó? ¿Qué podemos mejorar?"></textarea>
+      </div>
+
+      <button type="submit" id="btnEnviar">Enviar</button>
+      <p class="nota">Usamos tus datos solo para contactarte con promociones y mejorar el servicio.</p>
+    </form>
+
+    <div id="status"></div>
+  </main>
 
   <script>
     const WEBHOOK = 'https://solucione.app.n8n.cloud/webhook/c3901cfb-4296-4593-be7c-0836877a8fbe';
 
-    async function enviar() {
-      const status = document.getElementById('status');
+    const formulario = document.getElementById('formulario');
+    const btnEnviar  = document.getElementById('btnEnviar');
+    const status     = document.getElementById('status');
+
+    function mostrar(clase, mensaje) {
+      status.className     = clase;
+      status.textContent   = mensaje;
+      status.style.display = 'block';
+    }
+
+    formulario.addEventListener('submit', async function (evento) {
+      evento.preventDefault();
       status.style.display = 'none';
 
       const data = {
-        nombre:    document.getElementById('nombre').value,
-        correo:    document.getElementById('correo').value,
-        telefono:  document.getElementById('telefono').value,
-        timestamp: new Date().toISOString(),
-        origen:    'test',
+        nombre:       document.getElementById('nombre').value.trim(),
+        telefono:     document.getElementById('telefono').value.trim(),
+        correo:       document.getElementById('correo').value.trim(),
+        calificacion: document.getElementById('calificacion').value,
+        sugerencias:  document.getElementById('sugerencias').value.trim(),
+        timestamp:    new Date().toISOString(),
+        origen:       'restaurante',
       };
+
+      if (!data.nombre || !data.telefono || !data.correo) {
+        mostrar('err', 'Por favor completa nombre, teléfono y correo.');
+        return;
+      }
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.correo)) {
+        mostrar('err', 'El correo no parece válido.');
+        return;
+      }
+
+      btnEnviar.disabled    = true;
+      btnEnviar.textContent = 'Enviando...';
 
       try {
         await fetch(WEBHOOK, {
@@ -48,16 +224,17 @@
           mode:    'no-cors',
         });
 
-        status.className     = 'ok';
-        status.textContent   = '✅ Enviado. Revisa N8N y Google Sheets.';
-        status.style.display = 'block';
+        formulario.reset();
+        mostrar('ok', '✅ ¡Gracias! Recibimos tus datos y tus comentarios.');
 
       } catch (e) {
-        status.className     = 'err';
-        status.textContent   = '❌ Error: ' + e.message;
-        status.style.display = 'block';
+        mostrar('err', '❌ No pudimos enviar tus datos: ' + e.message);
+
+      } finally {
+        btnEnviar.disabled    = false;
+        btnEnviar.textContent = 'Enviar';
       }
-    }
+    });
   </script>
 
 </body>
