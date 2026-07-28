@@ -3,42 +3,392 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Test N8N</title>
+  <meta name="description" content="Únete al Zapatillo Club y recibe beneficios, novedades y una sorpresa en tu cumpleaños." />
+  <title>Zapatillo Club · Únete</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
   <style>
-    body { font-family: sans-serif; max-width: 400px; margin: 40px auto; padding: 16px; }
-    input { display: block; width: 100%; padding: 10px; margin-bottom: 12px; font-size: 16px; }
-    button { width: 100%; padding: 12px; background: #E05B5B; color: white; border: none; font-size: 16px; cursor: pointer; }
-    #status { margin-top: 16px; padding: 12px; border-radius: 6px; display: none; }
-    .ok  { background: #d4edda; color: #155724; }
-    .err { background: #f8d7da; color: #721c24; }
+    :root {
+      --brand:        #E05B5B;
+      --brand-dark:   #C74848;
+      --brand-soft:   #FDECEC;
+      --ink:          #1D1B1A;
+      --ink-soft:     #6B6360;
+      --line:         #E8E1DE;
+      --bg:           #FBF7F5;
+      --card:         #FFFFFF;
+      --ok:           #1B7F5A;
+      --ok-bg:        #E4F5EE;
+      --err:          #B3261E;
+      --err-bg:       #FDE8E7;
+      --radius:       16px;
+      --shadow:       0 1px 2px rgba(29,27,26,.04), 0 12px 32px -12px rgba(29,27,26,.18);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1000px 500px at 10% -10%, #FFE3E3 0%, transparent 60%),
+        radial-gradient(900px 500px at 100% 0%, #FFF1E2 0%, transparent 55%),
+        var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 18px 56px;
+      line-height: 1.5;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    /* ---------- Encabezado ---------- */
+    .hero {
+      padding: 34px 32px 28px;
+      background: linear-gradient(135deg, var(--brand) 0%, #EF8154 100%);
+      color: #fff;
+      position: relative;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: auto -40px -70px auto;
+      width: 190px; height: 190px;
+      background: rgba(255,255,255,.12);
+      border-radius: 50%;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      background: rgba(255,255,255,.18);
+      border: 1px solid rgba(255,255,255,.28);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 6vw, 34px);
+      font-weight: 700;
+      letter-spacing: -.02em;
+    }
+    .hero p {
+      margin: 0;
+      max-width: 42ch;
+      font-size: 15px;
+      font-weight: 300;
+      color: rgba(255,255,255,.92);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ---------- Formulario ---------- */
+    form { padding: 30px 32px 34px; }
+
+    .field { margin-bottom: 20px; }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 7px;
+      color: var(--ink);
+    }
+    label .opt {
+      font-weight: 400;
+      color: var(--ink-soft);
+      font-size: 13px;
+    }
+    .hint {
+      font-size: 13px;
+      font-weight: 300;
+      color: var(--ink-soft);
+      margin: 0 0 8px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--ink);
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 13px 14px;
+      transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+      appearance: none;
+    }
+    textarea { resize: vertical; min-height: 108px; line-height: 1.55; }
+
+    input::placeholder, textarea::placeholder { color: #B4ABA7; }
+
+    input:hover, select:hover, textarea:hover { border-color: #D6CCC7; }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 4px var(--brand-soft);
+    }
+
+    /* Marca en rojo solo cuando el campo ya fue tocado y es inválido */
+    input.touched:invalid, textarea.touched:invalid, select.touched:invalid {
+      border-color: var(--err);
+      box-shadow: 0 0 0 4px var(--err-bg);
+    }
+
+    select {
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%236B6360' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 38px;
+      cursor: pointer;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 12px;
+    }
+
+    .counter {
+      text-align: right;
+      font-size: 12px;
+      color: var(--ink-soft);
+      margin-top: 6px;
+    }
+
+    /* ---------- Botón ---------- */
+    button {
+      width: 100%;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+      background: var(--brand);
+      border: none;
+      border-radius: 12px;
+      padding: 15px;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: background .15s ease, transform .08s ease, box-shadow .15s ease;
+      box-shadow: 0 8px 20px -10px var(--brand);
+    }
+    button:hover:not(:disabled) { background: var(--brand-dark); }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:focus-visible { outline: 3px solid var(--brand-soft); outline-offset: 2px; }
+    button:disabled { opacity: .65; cursor: progress; }
+
+    .legal {
+      margin: 16px 0 0;
+      font-size: 12.5px;
+      font-weight: 300;
+      color: var(--ink-soft);
+      text-align: center;
+    }
+
+    /* ---------- Estado ---------- */
+    #status {
+      display: none;
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 14.5px;
+      font-weight: 500;
+      border: 1px solid transparent;
+    }
+    #status.show { display: block; animation: pop .25s ease; }
+    #status.ok  { background: var(--ok-bg);  color: var(--ok);  border-color: #BFE6D6; }
+    #status.err { background: var(--err-bg); color: var(--err); border-color: #F5C9C6; }
+
+    @keyframes pop {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px;
+      padding: 0; margin: -1px; overflow: hidden;
+      clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+
+    @media (max-width: 480px) {
+      .hero { padding: 28px 22px 24px; }
+      form  { padding: 24px 22px 28px; }
+      .row  { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
   </style>
 </head>
 <body>
 
-  <h2>Test Webhook N8N</h2>
+  <main class="card">
 
-  <input type="text"  id="nombre"   placeholder="Nombre" />
-  <input type="email" id="correo"   placeholder="Correo" />
-  <input type="tel"   id="telefono" placeholder="Teléfono" />
+    <header class="hero">
+      <span class="badge">👟 Zapatillo Club</span>
+      <h1>Sumate al club</h1>
+      <p>Dejanos tus datos y recibí novedades, beneficios exclusivos y una sorpresa el día de tu cumpleaños.</p>
+    </header>
 
-  <button onclick="enviar()">Enviar prueba</button>
+    <form id="form" novalidate>
 
-  <div id="status"></div>
+      <div class="field">
+        <label for="nombre">Nombre y apellido</label>
+        <input type="text" id="nombre" name="nombre" placeholder="Ana Pérez"
+               autocomplete="name" required minlength="2" maxlength="80" />
+      </div>
+
+      <div class="field">
+        <label for="telefono">Teléfono</label>
+        <input type="tel" id="telefono" name="telefono" placeholder="+54 9 11 5555 5555"
+               autocomplete="tel" inputmode="tel" required
+               pattern="[0-9+()\s.-]{7,20}" />
+      </div>
+
+      <div class="field">
+        <label for="correo">Correo electrónico</label>
+        <input type="email" id="correo" name="correo" placeholder="ana@ejemplo.com"
+               autocomplete="email" inputmode="email" required />
+      </div>
+
+      <div class="field">
+        <label for="mes">Cumpleaños</label>
+        <p class="hint">Solo mes y día, para saludarte y darte tu regalito 🎁</p>
+        <div class="row">
+          <select id="mes" name="mes" required aria-label="Mes de cumpleaños">
+            <option value="" selected disabled>Mes</option>
+            <option value="1">Enero</option>
+            <option value="2">Febrero</option>
+            <option value="3">Marzo</option>
+            <option value="4">Abril</option>
+            <option value="5">Mayo</option>
+            <option value="6">Junio</option>
+            <option value="7">Julio</option>
+            <option value="8">Agosto</option>
+            <option value="9">Septiembre</option>
+            <option value="10">Octubre</option>
+            <option value="11">Noviembre</option>
+            <option value="12">Diciembre</option>
+          </select>
+          <select id="dia" name="dia" required aria-label="Día de cumpleaños">
+            <option value="" selected disabled>Día</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="sugerencias">Sugerencias <span class="opt">(opcional)</span></label>
+        <p class="hint">¿Qué te gustaría ver en el club? Contanos sin filtro.</p>
+        <textarea id="sugerencias" name="sugerencias" maxlength="500"
+                  placeholder="Me encantaría que tuvieran más talles / colores / una promo de..."></textarea>
+        <div class="counter"><span id="count">0</span> / 500</div>
+      </div>
+
+      <button type="submit" id="btn">Unirme al club</button>
+
+      <p class="legal">Usamos tus datos solo para contactarte con novedades del club.</p>
+
+      <div id="status" role="status" aria-live="polite"></div>
+    </form>
+
+  </main>
 
   <script>
     const WEBHOOK = 'https://solucione.app.n8n.cloud/webhook/c3901cfb-4296-4593-be7c-0836877a8fbe';
 
-    async function enviar() {
-      const status = document.getElementById('status');
-      status.style.display = 'none';
+    const form   = document.getElementById('form');
+    const btn    = document.getElementById('btn');
+    const status = document.getElementById('status');
+    const mes    = document.getElementById('mes');
+    const dia    = document.getElementById('dia');
+
+    const DIAS_POR_MES = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+    // Los días disponibles se ajustan al mes elegido (29 de febrero incluido).
+    function poblarDias() {
+      const max      = mes.value ? DIAS_POR_MES[mes.value - 1] : 31;
+      const anterior = dia.value;
+
+      dia.innerHTML = '<option value="" disabled>Día</option>';
+      for (let d = 1; d <= max; d++) {
+        dia.insertAdjacentHTML('beforeend', `<option value="${d}">${d}</option>`);
+      }
+      dia.value = anterior && Number(anterior) <= max ? anterior : '';
+      if (!dia.value) dia.selectedIndex = 0;
+    }
+
+    mes.addEventListener('change', poblarDias);
+    poblarDias();
+
+    // Contador de caracteres de las sugerencias.
+    const sugerencias = document.getElementById('sugerencias');
+    const count       = document.getElementById('count');
+    sugerencias.addEventListener('input', () => {
+      count.textContent = sugerencias.value.length;
+    });
+
+    // Solo mostramos el error una vez que el usuario salió del campo.
+    form.querySelectorAll('input, select, textarea').forEach(el => {
+      el.addEventListener('blur',   () => el.classList.add('touched'));
+      el.addEventListener('change', () => el.classList.add('touched'));
+    });
+
+    function mostrar(tipo, mensaje) {
+      status.className   = tipo + ' show';
+      status.textContent = mensaje;
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      status.className = '';
+
+      form.querySelectorAll('input, select, textarea')
+          .forEach(el => el.classList.add('touched'));
+
+      if (!form.checkValidity()) {
+        const primero = form.querySelector(':invalid');
+        if (primero) primero.focus();
+        mostrar('err', '⚠️ Revisá los campos marcados antes de enviar.');
+        return;
+      }
 
       const data = {
-        nombre:    document.getElementById('nombre').value,
-        correo:    document.getElementById('correo').value,
-        telefono:  document.getElementById('telefono').value,
-        timestamp: new Date().toISOString(),
-        origen:    'test',
+        nombre:      document.getElementById('nombre').value.trim(),
+        telefono:    document.getElementById('telefono').value.trim(),
+        correo:      document.getElementById('correo').value.trim(),
+        cumple_mes:  Number(mes.value),
+        cumple_dia:  Number(dia.value),
+        cumple:      `${String(dia.value).padStart(2, '0')}/${String(mes.value).padStart(2, '0')}`,
+        sugerencias: sugerencias.value.trim(),
+        timestamp:   new Date().toISOString(),
+        origen:      'zapatillo-club-web',
       };
+
+      btn.disabled    = true;
+      btn.textContent = 'Enviando…';
 
       try {
         await fetch(WEBHOOK, {
@@ -48,16 +398,21 @@
           mode:    'no-cors',
         });
 
-        status.className     = 'ok';
-        status.textContent   = '✅ Enviado. Revisa N8N y Google Sheets.';
-        status.style.display = 'block';
+        mostrar('ok', '🎉 ¡Listo! Ya sos parte del Zapatillo Club.');
+        form.reset();
+        poblarDias();
+        count.textContent = '0';
+        form.querySelectorAll('.touched').forEach(el => el.classList.remove('touched'));
+        btn.textContent = 'Unirme al club';
 
-      } catch (e) {
-        status.className     = 'err';
-        status.textContent   = '❌ Error: ' + e.message;
-        status.style.display = 'block';
+      } catch (err) {
+        mostrar('err', '❌ No pudimos enviar el formulario: ' + err.message);
+        btn.textContent = 'Reintentar';
+
+      } finally {
+        btn.disabled = false;
       }
-    }
+    });
   </script>
 
 </body>
