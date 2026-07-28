@@ -10,6 +10,7 @@ restaurante cambiando un solo bloque de configuración.
 |---|---|
 | `index.html` | La página del formulario. Una sola página, sin dependencias externas. |
 | `club-clientes.xlsx` | Plantilla para subir a Google Drive / Google Sheets, donde n8n guarda cada registro. |
+| `n8n-flujo-formulario.json` | El flujo de n8n listo para importar (Webhook → limpieza → Google Sheets). |
 
 ## Cómo conecta con n8n
 
@@ -61,6 +62,36 @@ modo `no-cors` enviando el mismo JSON como texto plano, así el registro no se p
 - **Instrucciones** — pasos de conexión y un registro de ejemplo con el formato esperado.
 
 Súbelo a Google Drive y ábrelo con Google Sheets antes de conectarlo en n8n.
+
+## El flujo de n8n
+
+`n8n-flujo-formulario.json` se importa desde n8n con **⋯ → Import from File**. Trae cuatro nodos:
+
+1. **Formulario (Webhook)** — `POST` en el camino `formulario`, con CORS abierto (`allowedOrigins: *`)
+   para que el navegador pueda enviar y leer la respuesta desde GitHub Pages.
+2. **Limpiar datos** — normaliza el registro: quita espacios, deja el teléfono en 10 dígitos,
+   el correo en minúsculas, y descarta envíos sin nombre o con teléfono incompleto (bots).
+   También entiende el respaldo en texto plano por si el envío llegó en modo `no-cors`.
+3. **Guardar en Google Sheets** — *Append Row* sobre la hoja `Clientes`, con "Map Automatically".
+4. **Responder al formulario** — devuelve `{ "ok": true }`.
+
+Después de importarlo hay que hacer una sola cosa: en el nodo de Google Sheets, cambiar
+`PEGA_AQUI_EL_ID_DEL_DOCUMENTO` por el ID de tu Google Sheet (el tramo de la URL entre
+`/d/` y `/edit`). La credencial *Google Sheets account* ya viene seleccionada.
+
+## Publicar la página en GitHub Pages
+
+La página es HTML estático en la raíz del repo, así que no necesita compilación:
+
+1. Repo → **Settings → Pages**.
+2. *Source*: **Deploy from a branch**.
+3. *Branch*: `main` (o `claude/taqueria-form-page-xli9q1` si aún no lo mezclas) y carpeta `/ (root)`.
+4. **Save**. En uno o dos minutos queda en `https://robersus.github.io/zapatillo-club/`.
+
+El archivo `.nojekyll` evita que GitHub procese el sitio con Jekyll.
+Como la página se sirve desde `robersus.github.io` y el webhook vive en `solutionsmx.app.n8n.cloud`,
+el nodo Webhook tiene CORS abierto; si prefieres restringirlo, cambia `allowedOrigins` a
+`https://robersus.github.io`.
 
 ## Reutilizar la página en otro restaurante
 

@@ -1,0 +1,144 @@
+{
+  "name": "Club de Clientes — Formulario web",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Antes de activar\n\n1. En el nodo **Guardar en Google Sheets**, sustituye `PEGA_AQUI_EL_ID_DEL_DOCUMENTO` por el ID del Google Sheet (está en su URL, entre `/d/` y `/edit`).\n2. La hoja de destino debe llamarse **Clientes** y tener los encabezados del archivo `club-clientes.xlsx`.\n3. Guarda y activa el flujo. La URL de producción queda en:\n`https://solutionsmx.app.n8n.cloud/webhook/formulario`\n\nPara probar: pulsa *Escuchar el evento de prueba* y abre el formulario con `?test=1`.",
+        "height": 320,
+        "width": 420,
+        "color": 3
+      },
+      "id": "b1a0f0e2-0001-4a00-9000-000000000001",
+      "name": "Instrucciones",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "formulario",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "b1a0f0e2-0002-4a00-9000-000000000002",
+      "name": "Formulario (Webhook)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "b1a0f0e2-0002-4a00-9000-000000000002"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normaliza lo que llega del formulario web.\n// Acepta el JSON normal y también el respaldo en texto plano (modo no-cors).\nconst salida = [];\n\nfor (const item of $input.all()) {\n  let d = item.json.body ?? item.json;\n\n  if (typeof d === 'string') {\n    try { d = JSON.parse(d); } catch (e) { d = {}; }\n  }\n\n  const texto = (v) => (v === undefined || v === null ? '' : String(v).trim());\n  const telefono = texto(d.telefono).replace(/\\D/g, '');\n\n  salida.push({\n    json: {\n      fecha:          texto(d.fecha) || new Date().toLocaleString('es-MX'),\n      nombre:         texto(d.nombre),\n      telefono:       telefono,\n      correo:         texto(d.correo).toLowerCase(),\n      cumpleanos:     texto(d.cumpleanos),\n      sucursal:       texto(d.sucursal),\n      favorito:       texto(d.favorito),\n      comoNosConocio: texto(d.comoNosConocio),\n      calificacion:   texto(d.calificacion) === '' ? '' : Number(d.calificacion),\n      comentarios:    texto(d.comentarios),\n      promociones:    texto(d.promociones) || 'No',\n      privacidad:     texto(d.privacidad) || 'Sí',\n      negocio:        texto(d.negocio),\n      giro:           texto(d.giro),\n      origen:         texto(d.origen) || 'formulario-web',\n      timestamp:      texto(d.timestamp) || new Date().toISOString(),\n    },\n  });\n}\n\n// Descarta envíos incompletos o de bots (sin nombre o sin teléfono de 10 dígitos).\nreturn salida.filter((i) => i.json.nombre && i.json.telefono.length === 10);\n"
+      },
+      "id": "b1a0f0e2-0003-4a00-9000-000000000003",
+      "name": "Limpiar datos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "PEGA_AQUI_EL_ID_DEL_DOCUMENTO",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Clientes",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "b1a0f0e2-0004-4a00-9000-000000000004",
+      "name": "Guardar en Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "NDtP1QtG6WB7p1Xs",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, mensaje: \"Registro guardado\" }) }}",
+        "options": {}
+      },
+      "id": "b1a0f0e2-0005-4a00-9000-000000000005",
+      "name": "Responder al formulario",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Formulario (Webhook)": {
+      "main": [
+        [
+          {
+            "node": "Limpiar datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limpiar datos": {
+      "main": [
+        [
+          {
+            "node": "Guardar en Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar en Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Responder al formulario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
