@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Zapatillo Club · Tu bebida de cortesía</title>
-  <meta name="description" content="Regístrate en el Zapatillo Club y recibe una bebida de cortesía en tu próxima visita." />
+  <title>Son y Sazón · Tu bebida de cortesía</title>
+  <meta name="description" content="Regístrate en Son y Sazón y recibe una bebida de cortesía en tu próxima visita." />
   <style>
     :root {
       --rojo:      #E05B5B;
@@ -258,7 +258,7 @@
   <div class="wrap">
 
     <header class="hero">
-      <span class="marca">Zapatillo Club</span>
+      <span class="marca">Son y Sazón</span>
       <h1>Tu bebida va por la casa 🍹</h1>
       <p>Déjanos tus datos y te invitamos una bebida de cortesía en tu próxima visita.</p>
       <div class="regalo">🎁 1 bebida gratis por registrarte</div>
@@ -336,7 +336,7 @@
         <div class="campo">
           <label class="check">
             <input type="checkbox" id="acepto" name="acepto" required />
-            <span>Acepto que <strong>Zapatillo Club</strong> use mis datos para enviarme promociones y mi sorpresa de cumpleaños.</span>
+            <span>Acepto que <strong>Son y Sazón</strong> use mis datos para enviarme promociones y mi sorpresa de cumpleaños.</span>
           </label>
           <span class="error" id="e-acepto">Necesitamos tu autorización para registrarte.</span>
         </div>
@@ -354,7 +354,7 @@
         <p>Tu bebida de cortesía está reservada. Muestra este código en caja en tu próxima visita.</p>
         <div class="cupon">
           <div class="et">Código de canje</div>
-          <div class="codigo" id="codigo">ZC-0000</div>
+          <div class="codigo" id="codigo">SS-000000</div>
           <p class="nota">Toma una captura de pantalla 📸</p>
         </div>
         <p class="pie">También te llegará a tu correo.</p>
@@ -362,7 +362,7 @@
 
     </main>
 
-    <p class="pie">Zapatillo Club · Gracias por acompañarnos.</p>
+    <p class="pie">Son y Sazón · Gracias por acompañarnos.</p>
   </div>
 
   <script>
@@ -420,14 +420,14 @@
       return todo;
     }
 
-    /* Código de canje: ZC-XXXXXX (sin caracteres ambiguos) */
+    /* Código de canje: SS-XXXXXX (sin caracteres ambiguos) */
     function generarCodigo() {
       const abc = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
       let c = '';
       const rnd = new Uint32Array(6);
       (window.crypto || window.msCrypto).getRandomValues(rnd);
       for (let i = 0; i < 6; i++) c += abc[rnd[i] % abc.length];
-      return 'ZC-' + c;
+      return 'SS-' + c;
     }
 
     async function enviar(data) {
