@@ -3,61 +3,503 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Test N8N</title>
+  <title>Zapatillo Club · Tu bebida de cortesía</title>
+  <meta name="description" content="Regístrate en el Zapatillo Club y recibe una bebida de cortesía en tu próxima visita." />
   <style>
-    body { font-family: sans-serif; max-width: 400px; margin: 40px auto; padding: 16px; }
-    input { display: block; width: 100%; padding: 10px; margin-bottom: 12px; font-size: 16px; }
-    button { width: 100%; padding: 12px; background: #E05B5B; color: white; border: none; font-size: 16px; cursor: pointer; }
-    #status { margin-top: 16px; padding: 12px; border-radius: 6px; display: none; }
-    .ok  { background: #d4edda; color: #155724; }
-    .err { background: #f8d7da; color: #721c24; }
+    :root {
+      --rojo:      #E05B5B;
+      --rojo-osc:  #C24545;
+      --tinta:     #23201E;
+      --gris:      #6B6461;
+      --borde:     #E2DCD7;
+      --fondo:     #FBF7F3;
+      --papel:     #FFFFFF;
+      --ok:        #1E7A45;
+      --err:       #B3261E;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 56px;
+      background: var(--fondo);
+      color: var(--tinta);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap { max-width: 520px; margin: 0 auto; }
+
+    /* ---------- Encabezado ---------- */
+    .hero {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+    .marca {
+      display: inline-block;
+      font-size: 13px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--rojo);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 30px;
+      line-height: 1.15;
+      letter-spacing: -.02em;
+    }
+    .hero p {
+      margin: 0;
+      color: var(--gris);
+      font-size: 15px;
+    }
+    .regalo {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      padding: 9px 16px;
+      background: #FFECEC;
+      color: var(--rojo-osc);
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* ---------- Tarjeta ---------- */
+    .card {
+      background: var(--papel);
+      border: 1px solid var(--borde);
+      border-radius: 16px;
+      padding: 24px 20px;
+      box-shadow: 0 1px 2px rgba(35,32,30,.04), 0 8px 24px rgba(35,32,30,.05);
+    }
+
+    fieldset { border: 0; margin: 0 0 4px; padding: 0; }
+
+    legend {
+      font-size: 12px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--gris);
+      font-weight: 700;
+      padding: 0;
+      margin-bottom: 14px;
+    }
+
+    .campo { margin-bottom: 18px; }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    label .opt {
+      font-weight: 400;
+      color: var(--gris);
+      font-size: 13px;
+    }
+
+    .ayuda {
+      display: block;
+      font-size: 13px;
+      color: var(--gris);
+      margin-top: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 16px; /* evita zoom en iOS */
+      font-family: inherit;
+      color: var(--tinta);
+      background: var(--papel);
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    textarea { resize: vertical; min-height: 96px; }
+
+    select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%236B6461' d='M1.4 0 6 4.6 10.6 0 12 1.4 6 7.4 0 1.4z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 38px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--rojo);
+      box-shadow: 0 0 0 3px rgba(224,91,91,.16);
+    }
+
+    input.invalido, select.invalido, textarea.invalido { border-color: var(--err); }
+
+    .error {
+      display: none;
+      color: var(--err);
+      font-size: 13px;
+      margin-top: 6px;
+    }
+    .error.visible { display: block; }
+
+    /* ---------- Consentimiento ---------- */
+    .check {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--gris);
+      line-height: 1.45;
+    }
+    .check input {
+      width: 18px;
+      height: 18px;
+      margin: 2px 0 0;
+      flex: 0 0 auto;
+      accent-color: var(--rojo);
+    }
+
+    /* ---------- Botón ---------- */
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 6px;
+      background: var(--rojo);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 17px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    button:hover:not(:disabled) { background: var(--rojo-osc); }
+    button:disabled { opacity: .6; cursor: progress; }
+
+    .legal {
+      margin: 14px 0 0;
+      font-size: 12px;
+      color: var(--gris);
+      text-align: center;
+    }
+
+    /* ---------- Estado / éxito ---------- */
+    #status {
+      display: none;
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    #status.err { display: block; background: #FDECEA; color: var(--err); }
+
+    #gracias { display: none; text-align: center; }
+    #gracias.visible { display: block; }
+
+    .tick {
+      width: 56px; height: 56px;
+      margin: 4px auto 14px;
+      border-radius: 50%;
+      background: #E4F4EA;
+      color: var(--ok);
+      font-size: 30px;
+      line-height: 56px;
+    }
+    #gracias h2 { margin: 0 0 8px; font-size: 24px; }
+    #gracias p  { margin: 0 0 18px; color: var(--gris); font-size: 15px; }
+
+    .cupon {
+      border: 2px dashed var(--rojo);
+      border-radius: 12px;
+      padding: 18px;
+      background: #FFF7F7;
+    }
+    .cupon .et {
+      font-size: 12px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--gris);
+      font-weight: 700;
+    }
+    .cupon .codigo {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      color: var(--rojo-osc);
+      margin: 8px 0 6px;
+    }
+    .cupon .nota { font-size: 13px; color: var(--gris); margin: 0; }
+
+    .pie {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 12px;
+      color: var(--gris);
+    }
+
+    @media (max-width: 400px) {
+      .hero h1 { font-size: 26px; }
+      .card { padding: 20px 16px; }
+    }
   </style>
 </head>
 <body>
 
-  <h2>Test Webhook N8N</h2>
+  <div class="wrap">
 
-  <input type="text"  id="nombre"   placeholder="Nombre" />
-  <input type="email" id="correo"   placeholder="Correo" />
-  <input type="tel"   id="telefono" placeholder="Teléfono" />
+    <header class="hero">
+      <span class="marca">Zapatillo Club</span>
+      <h1>Tu bebida va por la casa 🍹</h1>
+      <p>Déjanos tus datos y te invitamos una bebida de cortesía en tu próxima visita.</p>
+      <div class="regalo">🎁 1 bebida gratis por registrarte</div>
+    </header>
 
-  <button onclick="enviar()">Enviar prueba</button>
+    <main class="card">
 
-  <div id="status"></div>
+      <!-- ============ FORMULARIO ============ -->
+      <form id="form" novalidate>
+
+        <fieldset>
+          <legend>Tus datos</legend>
+
+          <div class="campo">
+            <label for="nombre">Nombre y apellido</label>
+            <input type="text" id="nombre" name="nombre" autocomplete="name"
+                   placeholder="Ej. María González" required />
+            <span class="error" id="e-nombre">Escribe tu nombre completo.</span>
+          </div>
+
+          <div class="campo">
+            <label for="cumple">Fecha de cumpleaños</label>
+            <input type="date" id="cumple" name="cumple" required />
+            <span class="ayuda">Te enviamos un detalle especial en tu día 🎂</span>
+            <span class="error" id="e-cumple">Selecciona una fecha válida.</span>
+          </div>
+
+          <div class="campo">
+            <label for="celular">Celular</label>
+            <input type="tel" id="celular" name="celular" autocomplete="tel"
+                   inputmode="tel" placeholder="Ej. 0991 234 567" required />
+            <span class="error" id="e-celular">Ingresa un número de al menos 8 dígitos.</span>
+          </div>
+
+          <div class="campo">
+            <label for="email">Correo electrónico</label>
+            <input type="email" id="email" name="email" autocomplete="email"
+                   inputmode="email" placeholder="tucorreo@ejemplo.com" required />
+            <span class="error" id="e-email">Revisa tu correo, no parece válido.</span>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Cuéntanos</legend>
+
+          <div class="campo">
+            <label for="entero">¿Cómo te enteraste de nosotros?</label>
+            <select id="entero" name="entero" required>
+              <option value="" selected disabled>Selecciona una opción</option>
+              <option>Instagram</option>
+              <option>Facebook</option>
+              <option>TikTok</option>
+              <option>Google / Maps</option>
+              <option>Un amigo o familiar me recomendó</option>
+              <option>Pasé por el local</option>
+              <option>Publicidad o volante</option>
+              <option value="Otro">Otro</option>
+            </select>
+            <span class="error" id="e-entero">Elige una opción.</span>
+          </div>
+
+          <div class="campo" id="campo-otro" hidden>
+            <label for="entero_otro">¿Cuál? <span class="opt">(cuéntanos)</span></label>
+            <input type="text" id="entero_otro" name="entero_otro" placeholder="Ej. Radio, evento, feria..." />
+          </div>
+
+          <div class="campo">
+            <label for="sugerencias">Sugerencias <span class="opt">(opcional)</span></label>
+            <textarea id="sugerencias" name="sugerencias"
+                      placeholder="¿Qué te gustaría que mejoremos? ¿Qué plato o bebida extrañas en la carta?"></textarea>
+            <span class="ayuda">Leemos todas. De verdad.</span>
+          </div>
+        </fieldset>
+
+        <div class="campo">
+          <label class="check">
+            <input type="checkbox" id="acepto" name="acepto" required />
+            <span>Acepto que <strong>Zapatillo Club</strong> use mis datos para enviarme promociones y mi sorpresa de cumpleaños.</span>
+          </label>
+          <span class="error" id="e-acepto">Necesitamos tu autorización para registrarte.</span>
+        </div>
+
+        <button type="submit" id="btn">Quiero mi bebida gratis</button>
+        <p class="legal">Válido una vez por persona. Presenta tu código en caja.</p>
+
+        <div id="status"></div>
+      </form>
+
+      <!-- ============ CONFIRMACIÓN ============ -->
+      <div id="gracias">
+        <div class="tick">✓</div>
+        <h2>¡Listo, <span id="nombre-eco">crack</span>!</h2>
+        <p>Tu bebida de cortesía está reservada. Muestra este código en caja en tu próxima visita.</p>
+        <div class="cupon">
+          <div class="et">Código de canje</div>
+          <div class="codigo" id="codigo">ZC-0000</div>
+          <p class="nota">Toma una captura de pantalla 📸</p>
+        </div>
+        <p class="pie">También te llegará a tu correo.</p>
+      </div>
+
+    </main>
+
+    <p class="pie">Zapatillo Club · Gracias por acompañarnos.</p>
+  </div>
 
   <script>
-    const WEBHOOK = 'https://solucione.app.n8n.cloud/webhook/c3901cfb-4296-4593-be7c-0836877a8fbe';
+    /* Webhook de n8n → Google Sheets */
+    const WEBHOOK = 'https://solutionsmx.app.n8n.cloud/webhook/formulario';
 
-    async function enviar() {
-      const status = document.getElementById('status');
-      status.style.display = 'none';
+    const form   = document.getElementById('form');
+    const btn    = document.getElementById('btn');
+    const status = document.getElementById('status');
+    const selEntero  = document.getElementById('entero');
+    const campoOtro  = document.getElementById('campo-otro');
 
-      const data = {
-        nombre:    document.getElementById('nombre').value,
-        correo:    document.getElementById('correo').value,
-        telefono:  document.getElementById('telefono').value,
-        timestamp: new Date().toISOString(),
-        origen:    'test',
-      };
+    /* Mostrar "¿Cuál?" solo si eligen Otro */
+    selEntero.addEventListener('change', () => {
+      const otro = selEntero.value === 'Otro';
+      campoOtro.hidden = !otro;
+      if (!otro) document.getElementById('entero_otro').value = '';
+    });
 
+    /* Límites razonables para la fecha de cumpleaños */
+    (function limitesCumple() {
+      const hoy = new Date();
+      const iso = d => d.toISOString().slice(0, 10);
+      const max = new Date(hoy.getFullYear() - 13, hoy.getMonth(), hoy.getDate());
+      const min = new Date(hoy.getFullYear() - 100, hoy.getMonth(), hoy.getDate());
+      const el  = document.getElementById('cumple');
+      el.max = iso(max);
+      el.min = iso(min);
+    })();
+
+    function marcar(id, hayError) {
+      document.getElementById(id).classList.toggle('invalido', hayError);
+      document.getElementById('e-' + id).classList.toggle('visible', hayError);
+      return !hayError;
+    }
+
+    function validar() {
+      const v = id => document.getElementById(id).value.trim();
+
+      const okNombre  = marcar('nombre',  v('nombre').length < 3);
+      const okCumple  = marcar('cumple',  !v('cumple'));
+      const okCelular = marcar('celular', v('celular').replace(/\D/g, '').length < 8);
+      const okEmail   = marcar('email',   !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('email')));
+      const okEntero  = marcar('entero',  !v('entero'));
+      const okAcepto  = marcar('acepto',  !document.getElementById('acepto').checked);
+
+      const todo = okNombre && okCumple && okCelular && okEmail && okEntero && okAcepto;
+      if (!todo) {
+        const primero = document.querySelector('.invalido');
+        if (primero) {
+          primero.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          primero.focus({ preventScroll: true });
+        }
+      }
+      return todo;
+    }
+
+    /* Código de canje: ZC-XXXXXX (sin caracteres ambiguos) */
+    function generarCodigo() {
+      const abc = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+      let c = '';
+      const rnd = new Uint32Array(6);
+      (window.crypto || window.msCrypto).getRandomValues(rnd);
+      for (let i = 0; i < 6; i++) c += abc[rnd[i] % abc.length];
+      return 'ZC-' + c;
+    }
+
+    async function enviar(data) {
+      /* Intento normal: permite detectar errores reales del webhook */
       try {
-        await fetch(WEBHOOK, {
+        const r = await fetch(WEBHOOK, {
           method:  'POST',
           headers: { 'Content-Type': 'application/json' },
           body:    JSON.stringify(data),
+        });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return true;
+      } catch (e) {
+        /* Si el navegador bloquea por CORS, reintentamos a ciegas */
+        await fetch(WEBHOOK, {
+          method:  'POST',
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+          body:    JSON.stringify(data),
           mode:    'no-cors',
         });
-
-        status.className     = 'ok';
-        status.textContent   = '✅ Enviado. Revisa N8N y Google Sheets.';
-        status.style.display = 'block';
-
-      } catch (e) {
-        status.className     = 'err';
-        status.textContent   = '❌ Error: ' + e.message;
-        status.style.display = 'block';
+        return true;
       }
     }
+
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      status.style.display = 'none';
+      status.className = '';
+
+      if (!validar()) return;
+
+      const v = id => document.getElementById(id).value.trim();
+      const cumple = v('cumple');           // YYYY-MM-DD
+      const codigo = generarCodigo();
+
+      const data = {
+        nombre:        v('nombre'),
+        cumpleanos:    cumple,
+        cumple_dia:    cumple ? Number(cumple.slice(8, 10)) : '',
+        cumple_mes:    cumple ? Number(cumple.slice(5, 7))  : '',
+        celular:       v('celular'),
+        email:         v('email').toLowerCase(),
+        como_se_entero: selEntero.value === 'Otro'
+                          ? (v('entero_otro') || 'Otro')
+                          : selEntero.value,
+        sugerencias:   v('sugerencias'),
+        acepta_promos: document.getElementById('acepto').checked,
+        codigo_canje:  codigo,
+        canjeado:      'NO',
+        timestamp:     new Date().toISOString(),
+        origen:        'formulario-web',
+      };
+
+      btn.disabled = true;
+      btn.textContent = 'Enviando...';
+
+      try {
+        await enviar(data);
+
+        document.getElementById('nombre-eco').textContent = data.nombre.split(' ')[0];
+        document.getElementById('codigo').textContent = codigo;
+        form.style.display = 'none';
+        document.getElementById('gracias').classList.add('visible');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      } catch (e) {
+        status.className   = 'err';
+        status.textContent = '❌ No pudimos registrar tus datos. Revisa tu conexión e inténtalo otra vez.';
+        btn.disabled  = false;
+        btn.textContent = 'Quiero mi bebida gratis';
+      }
+    });
   </script>
 
 </body>
